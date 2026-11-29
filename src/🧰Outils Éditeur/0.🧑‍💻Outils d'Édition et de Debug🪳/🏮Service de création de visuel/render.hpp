@@ -46,15 +46,15 @@ namespace godot
 // registre : tool_editor_register.cpp, movement_physics_register.cpp...) ; ses RID sont libérés par le
 // destructeur. Les RID d'instance (gizmos) restent à la charge de leur propriétaire (GizmoHost,
 // HandlersManager, DebugGizmos, script).
-class GizmoResources
+class RenderResources
 {
   private:
-    inline static GizmoResources *singleton = nullptr; // pointeur : destruction triviale au déchargement
+    inline static RenderResources *singleton = nullptr; // pointeur : destruction triviale au déchargement
 
   public:
     // Classe C++ ordinaire (pas une classe Godot) : chaque bibliothèque qui inclut ce header a son propre
     // exemplaire sans enregistrer de classe (deux bibliothèques ne peuvent pas enregistrer le même nom).
-    ~GizmoResources()
+    ~RenderResources()
     {
         RenderingServer *rs = RenderingServer::get_singleton();
         if (rs)
@@ -99,11 +99,11 @@ class GizmoResources
     RID text_shader;
     Ref<StandardMaterial3D> default_material;
 
-    static GizmoResources *get_singleton()
+    static RenderResources *get_singleton()
     {
         if (!singleton)
         {
-            singleton = memnew(GizmoResources);
+            singleton = memnew(RenderResources);
         }
         return singleton;
     }
@@ -127,19 +127,19 @@ class GizmoResources
 // Les classes Gizmos2D et Gizmos3D exposent ces fonctions à GDScript.
 // NOTE : chaque bibliothèque a ses propres registres 3D (GizmoResources) : un gizmo 3D doit être créé et
 // libéré depuis le même module.
-class Gizmos
+class Render
 {
   public:
-    Gizmos() = delete; // Classe purement statique
+    Render() = delete; // Classe purement statique
 
     //--------------------------------------------------------------------------
     // 2D
     //--------------------------------------------------------------------------
 
     /// Crée un canvas_item rattaché au canvas du World2D de viewport (coordonnées du monde 2D). RID vide si échec.
-    static RID create_2D_gizmo(Viewport *viewport);
-    static void clear_2D_gizmo(const RID gizmo_rid); // Efface le visuel 2D d'un Gizmo
-    static void free_2D_gizmo(const RID gizmo_rid);  // Libère de la mémoire associée au gizmo, à appeler lorsque le gizmo n'est plus nécessaire (ex:dans un exit_tree d'un Node)
+    static RID create_2D_render(Viewport *viewport);
+    static void clear_2D_render(const RID gizmo_rid); // Efface le visuel 2D d'un Gizmo
+    static void free_2D_render(const RID gizmo_rid);  // Libère de la mémoire associée au gizmo, à appeler lorsque le gizmo n'est plus nécessaire (ex:dans un exit_tree d'un Node)
 
     // Dessine une ligne 2D
     static void draw_2D_line(const RID &gizmo_rid, const Vector2 &from, const Vector2 &to, float width = 2.0, const Color &color = Color(1.0, 1.0, 1.0, 1.0), bool antialiasing = false);
@@ -203,9 +203,9 @@ class Gizmos
 
     /// Crée une instance dans le scenario du World3D de viewport (repli : viewport 3D n°0 de l'éditeur),
     /// avec le matériau par défaut (non éclairé, couleur des sommets, double face). RID vide si échec.
-    static RID create_3D_gizmo(Viewport *viewport);
-    static void clear_3D_gizmo(const RID &gizmo_rid);
-    static void free_3D_gizmo(const RID &gizmo_rid);
+    static RID create_3D_render(Viewport *viewport);
+    static void clear_3D_render(const RID &gizmo_rid);
+    static void free_3D_render(const RID &gizmo_rid);
 
     // Dessine une ligne 3D. width > 1.0 génère un tube plein plutôt qu'une PRIMITIVE_LINES fine.
     static void draw_3D_line(const RID &instance_rid, const Vector3 &from, const Vector3 &to, const Color &color = Color(1.0, 1.0, 1.0, 1.0), float width = 1.0f);
@@ -273,7 +273,7 @@ class Gizmos
         const RID &instance_rid, const Vector3 &position, Ref<Texture2D> texture, const Vector2 &size = Vector2(1, 1), BaseMaterial3D::TextureFilter filter = BaseMaterial3D::TEXTURE_FILTER_NEAREST);
 
     // Remplace le matériau par défaut d'un gizmo 3D par un matériau personnalisé (shader inclus).
-    static void apply_shader_on_3D_gizmo(const RID &instance_rid, const Ref<Material> &material);
+    static void apply_shader_on_3D_render(const RID &instance_rid, const Ref<Material> &material);
 
     // Dessine du texte 3D en billboard, SANS AUCUN nœud/ressource "afficheur" de texte (pas de
     // Label, RichTextLabel, Label3D, TextMesh...) : contrairement à la première version de
@@ -347,7 +347,7 @@ class Gizmos
 // 2D
 //==============================================================================
 
-inline void Gizmos::_draw_2D_polyline_circle(const RID &gizmo_rid, const Vector2 &center, float radius, const Color color, float thickness, int segments, bool antialiasing)
+inline void Render::_draw_2D_polyline_circle(const RID &gizmo_rid, const Vector2 &center, float radius, const Color color, float thickness, int segments, bool antialiasing)
 {
     PackedVector2Array points = PackedVector2Array{};
     points.resize(segments + 1);
@@ -368,7 +368,7 @@ inline void Gizmos::_draw_2D_polyline_circle(const RID &gizmo_rid, const Vector2
 
 //------------------------------------------------------------------------------
 // Permet de créer un gizmo 2D
-inline RID Gizmos::create_2D_gizmo(Viewport *viewport)
+inline RID Render::create_2D_render(Viewport *viewport)
 {
 
     if (!viewport || viewport->find_world_2d() == nullptr)
@@ -388,7 +388,7 @@ inline RID Gizmos::create_2D_gizmo(Viewport *viewport)
 }
 //------------------------------------------------------------------------------
 // Permet d'effacer tout visuel 2D du gizmo
-inline void Gizmos::clear_2D_gizmo(const RID gizmo_rid)
+inline void Render::clear_2D_render(const RID gizmo_rid)
 {
     // Implémentation de la suppression des gizmos ici
     // Vous pouvez utiliser les fonctions de Godot pour supprimer le gizmo
@@ -402,7 +402,7 @@ inline void Gizmos::clear_2D_gizmo(const RID gizmo_rid)
     RenderingServer::get_singleton()->canvas_item_clear(gizmo_rid);
 }
 
-inline void Gizmos::free_2D_gizmo(const RID gizmo_rid)
+inline void Render::free_2D_render(const RID gizmo_rid)
 {
     // Implémentation de la libération des ressources des gizmos ici
     // Vous pouvez utiliser les fonctions de Godot pour libérer les
@@ -416,7 +416,7 @@ inline void Gizmos::free_2D_gizmo(const RID gizmo_rid)
     RenderingServer::get_singleton()->free_rid(gizmo_rid);
 }
 
-inline void Gizmos::draw_2D_line(const RID &gizmo_rid, const Vector2 &from, const Vector2 &to, float width, const Color &color, bool antialiasing)
+inline void Render::draw_2D_line(const RID &gizmo_rid, const Vector2 &from, const Vector2 &to, float width, const Color &color, bool antialiasing)
 {
     if (!gizmo_rid.is_valid())
     {
@@ -428,7 +428,7 @@ inline void Gizmos::draw_2D_line(const RID &gizmo_rid, const Vector2 &from, cons
     RenderingServer::get_singleton()->canvas_item_add_line(gizmo_rid, from, to, color, width, antialiasing);
 }
 
-inline void Gizmos::draw_2D_arrow(const RID &gizmo_rid, const Vector2 &from, const Vector2 &to, float arrow_size, float width, const Color &color, bool antialiasing)
+inline void Render::draw_2D_arrow(const RID &gizmo_rid, const Vector2 &from, const Vector2 &to, float arrow_size, float width, const Color &color, bool antialiasing)
 {
     if (!gizmo_rid.is_valid())
     {
@@ -460,7 +460,7 @@ inline void Gizmos::draw_2D_arrow(const RID &gizmo_rid, const Vector2 &from, con
     RenderingServer::get_singleton()->canvas_item_add_primitive(gizmo_rid, PackedVector2Array{to, point1, point2}, PackedColorArray{color, color, color}, PackedVector2Array(), RID());
 }
 
-inline void Gizmos::draw_2D_circle(const RID &gizmo_rid, const Vector2 &center, float radius, const Color &color, bool filled, float thickness, bool antialiasing)
+inline void Render::draw_2D_circle(const RID &gizmo_rid, const Vector2 &center, float radius, const Color &color, bool filled, float thickness, bool antialiasing)
 {
     if (!gizmo_rid.is_valid())
     {
@@ -478,7 +478,7 @@ inline void Gizmos::draw_2D_circle(const RID &gizmo_rid, const Vector2 &center, 
         _draw_2D_polyline_circle(gizmo_rid, center, radius, color, thickness, 24, antialiasing);
     }
 }
-inline void Gizmos::draw_2D_rectangle(const RID &gizmo_rid, const Rect2 &rect, const Color &color, bool filled, float thickness, bool antialiasing)
+inline void Render::draw_2D_rectangle(const RID &gizmo_rid, const Rect2 &rect, const Color &color, bool filled, float thickness, bool antialiasing)
 {
     if (!gizmo_rid.is_valid())
     {
@@ -497,7 +497,7 @@ inline void Gizmos::draw_2D_rectangle(const RID &gizmo_rid, const Rect2 &rect, c
     }
 }
 
-inline void Gizmos::draw_2D_capsule(const RID &gizmo_rid, const Vector2 &position, const Vector2 &size, const Color &color, float thickness, bool antialiasing)
+inline void Render::draw_2D_capsule(const RID &gizmo_rid, const Vector2 &position, const Vector2 &size, const Color &color, float thickness, bool antialiasing)
 {
     if (!gizmo_rid.is_valid())
     {
@@ -531,7 +531,7 @@ inline void Gizmos::draw_2D_capsule(const RID &gizmo_rid, const Vector2 &positio
     RenderingServer::get_singleton()->canvas_item_add_polyline(gizmo_rid, points, {color}, thickness, antialiasing);
 }
 
-inline void Gizmos::draw_2D_polygon(const RID &gizmo_rid, const PackedVector2Array &points, const Color &color, bool filled, float thickness, bool antialiasing)
+inline void Render::draw_2D_polygon(const RID &gizmo_rid, const PackedVector2Array &points, const Color &color, bool filled, float thickness, bool antialiasing)
 {
     if (!gizmo_rid.is_valid())
     {
@@ -568,7 +568,7 @@ inline void Gizmos::draw_2D_polygon(const RID &gizmo_rid, const PackedVector2Arr
     }
 }
 
-inline void Gizmos::draw_2D_path(const RID &gizmo_rid,
+inline void Render::draw_2D_path(const RID &gizmo_rid,
                                  const PackedVector2Array &points,
                                  bool as_arrows,
                                  int segments_per_line,
@@ -684,7 +684,7 @@ inline void Gizmos::draw_2D_path(const RID &gizmo_rid,
 }
 
 // Helper privé/interne pour dessiner une flèche sans effacer le canvas_item
-inline void Gizmos::_add_2D_arrow(const RID &gizmo_rid, const Vector2 &from, const Vector2 &to, float arrow_size, float width, const Color &color, bool antialiasing)
+inline void Render::_add_2D_arrow(const RID &gizmo_rid, const Vector2 &from, const Vector2 &to, float arrow_size, float width, const Color &color, bool antialiasing)
 {
     Vector2 direction = (to - from).normalized();
     float distance = from.distance_to(to);
@@ -706,7 +706,7 @@ inline void Gizmos::_add_2D_arrow(const RID &gizmo_rid, const Vector2 &from, con
     RenderingServer::get_singleton()->canvas_item_add_primitive(gizmo_rid, PackedVector2Array{to, point1, point2}, PackedColorArray{color, color, color}, PackedVector2Array(), RID());
 }
 
-inline void Gizmos::draw_2D_origin(const RID &gizmo_rid, const Transform2D &transform, float length, float arrow_head_size, float cross_size, float width, const Color &cross_color, bool antialiasing)
+inline void Render::draw_2D_origin(const RID &gizmo_rid, const Transform2D &transform, float length, float arrow_head_size, float cross_size, float width, const Color &cross_color, bool antialiasing)
 {
     if (!gizmo_rid.is_valid())
     {
@@ -736,7 +736,7 @@ inline void Gizmos::draw_2D_origin(const RID &gizmo_rid, const Transform2D &tran
     }
 }
 
-inline void Gizmos::draw_2D_icon(const RID &gizmo_rid, const Vector2 &position, Ref<Texture2D> icon, const Vector2 &size, RenderingServer::CanvasItemTextureFilter filter)
+inline void Render::draw_2D_icon(const RID &gizmo_rid, const Vector2 &position, Ref<Texture2D> icon, const Vector2 &size, RenderingServer::CanvasItemTextureFilter filter)
 {
     if (!gizmo_rid.is_valid())
     {
@@ -768,7 +768,7 @@ inline void Gizmos::draw_2D_icon(const RID &gizmo_rid, const Vector2 &position, 
     }
 }
 
-inline void Gizmos::draw_2D_text(const RID &gizmo_rid, const Vector2 &position, const String &text, const Color &color, int font_size)
+inline void Render::draw_2D_text(const RID &gizmo_rid, const Vector2 &position, const String &text, const Color &color, int font_size)
 {
     if (!gizmo_rid.is_valid())
     {
@@ -789,7 +789,7 @@ inline void Gizmos::draw_2D_text(const RID &gizmo_rid, const Vector2 &position, 
     }
 }
 
-inline void Gizmos::apply_shader_on_2D_gizmo(const RID &gizmo_rid, const Ref<Material> &material)
+inline void Render::apply_shader_on_2D_gizmo(const RID &gizmo_rid, const Ref<Material> &material)
 {
     if (!gizmo_rid.is_valid())
     {
@@ -804,15 +804,15 @@ inline void Gizmos::apply_shader_on_2D_gizmo(const RID &gizmo_rid, const Ref<Mat
 // 3D
 //==============================================================================
 
-inline Dictionary &Gizmos::_get_mesh_rids() { return GizmoResources::get_singleton()->mesh_rids; }
+inline Dictionary &Render::_get_mesh_rids() { return RenderResources::get_singleton()->mesh_rids; }
 
-inline Dictionary &Gizmos::_get_materials() { return GizmoResources::get_singleton()->materials; }
+inline Dictionary &Render::_get_materials() { return RenderResources::get_singleton()->materials; }
 
-inline Dictionary &Gizmos::_get_text_materials() { return GizmoResources::get_singleton()->text_materials; }
+inline Dictionary &Render::_get_text_materials() { return RenderResources::get_singleton()->text_materials; }
 
-inline RID &Gizmos::_get_text_shader()
+inline RID &Render::_get_text_shader()
 {
-    RID &text_shader = GizmoResources::get_singleton()->text_shader;
+    RID &text_shader = RenderResources::get_singleton()->text_shader;
     if (!text_shader.is_valid())
     {
         text_shader = RenderingServer::get_singleton()->shader_create();
@@ -836,9 +836,9 @@ inline RID &Gizmos::_get_text_shader()
     return text_shader;
 }
 
-inline Ref<StandardMaterial3D> &Gizmos::_get_default_3D_material()
+inline Ref<StandardMaterial3D> &Render::_get_default_3D_material()
 {
-    Ref<StandardMaterial3D> &default_material = GizmoResources::get_singleton()->default_material;
+    Ref<StandardMaterial3D> &default_material = RenderResources::get_singleton()->default_material;
     if (default_material.is_null())
     {
         default_material.instantiate();
@@ -849,7 +849,7 @@ inline Ref<StandardMaterial3D> &Gizmos::_get_default_3D_material()
     return default_material;
 }
 
-inline RID Gizmos::create_3D_gizmo(Viewport *viewport)
+inline RID Render::create_3D_render(Viewport *viewport)
 {
     RenderingServer *rs = RenderingServer::get_singleton();
     RID scenario = _get_scenario(viewport);
@@ -867,7 +867,7 @@ inline RID Gizmos::create_3D_gizmo(Viewport *viewport)
     return instance_rid;
 }
 
-inline void Gizmos::clear_3D_gizmo(const RID &gizmo_rid)
+inline void Render::clear_3D_render(const RID &gizmo_rid)
 {
     if (!gizmo_rid.is_valid())
     {
@@ -882,7 +882,7 @@ inline void Gizmos::clear_3D_gizmo(const RID &gizmo_rid)
     }
 }
 
-inline void Gizmos::free_3D_gizmo(const RID &gizmo_rid)
+inline void Render::free_3D_render(const RID &gizmo_rid)
 {
     if (gizmo_rid.is_valid())
     {
@@ -918,7 +918,7 @@ inline void Gizmos::free_3D_gizmo(const RID &gizmo_rid)
     }
 }
 
-inline RID Gizmos::_get_scenario(Viewport *viewport)
+inline RID Render::_get_scenario(Viewport *viewport)
 {
     if (viewport)
     {
@@ -947,7 +947,7 @@ inline RID Gizmos::_get_scenario(Viewport *viewport)
 // _add_3d_arrow_to_surfacetool depuis gizmos_manager.gd)
 //------------------------------------------------------------------------------
 
-inline RID Gizmos::_get_or_create_mesh_rid(const RID &instance_rid)
+inline RID Render::_get_or_create_mesh_rid(const RID &instance_rid)
 {
     RenderingServer *rs = RenderingServer::get_singleton();
     RID mesh_rid = _get_mesh_rids().get(instance_rid, RID());
@@ -964,7 +964,7 @@ inline RID Gizmos::_get_or_create_mesh_rid(const RID &instance_rid)
     return mesh_rid;
 }
 
-inline void Gizmos::_add_3D_thick_line(Ref<SurfaceTool> &st, const Vector3 &from, const Vector3 &to, const Color &color, float width)
+inline void Render::_add_3D_thick_line(Ref<SurfaceTool> &st, const Vector3 &from, const Vector3 &to, const Color &color, float width)
 {
     if (width <= 1.0f)
     {
@@ -1011,7 +1011,7 @@ inline void Gizmos::_add_3D_thick_line(Ref<SurfaceTool> &st, const Vector3 &from
     }
 }
 
-inline void Gizmos::_add_3D_arrow_to_surfacetool(Ref<SurfaceTool> &st, const Vector3 &from, const Vector3 &to, const Color &color, float head_size, float width)
+inline void Render::_add_3D_arrow_to_surfacetool(Ref<SurfaceTool> &st, const Vector3 &from, const Vector3 &to, const Color &color, float head_size, float width)
 {
     Vector3 dir = (to - from).normalized();
     float dist = from.distance_to(to);
@@ -1049,7 +1049,7 @@ inline void Gizmos::_add_3D_arrow_to_surfacetool(Ref<SurfaceTool> &st, const Vec
     }
 }
 
-inline void Gizmos::_add_3D_point_marker(Ref<SurfaceTool> &st, const Vector3 &center, float radius, const Color &color)
+inline void Render::_add_3D_point_marker(Ref<SurfaceTool> &st, const Vector3 &center, float radius, const Color &color)
 {
     // Sphère UV basse résolution, suffisante pour un simple marqueur de point.
     const int segments = 8;
@@ -1094,7 +1094,7 @@ inline void Gizmos::_add_3D_point_marker(Ref<SurfaceTool> &st, const Vector3 &ce
 // Primitives 3D
 //------------------------------------------------------------------------------
 
-inline void Gizmos::draw_3D_line(const RID &instance_rid, const Vector3 &from, const Vector3 &to, const Color &color, float width)
+inline void Render::draw_3D_line(const RID &instance_rid, const Vector3 &from, const Vector3 &to, const Color &color, float width)
 {
     if (!instance_rid.is_valid())
     {
@@ -1120,7 +1120,7 @@ inline void Gizmos::draw_3D_line(const RID &instance_rid, const Vector3 &from, c
     }
 }
 
-inline void Gizmos::draw_3D_arrow(const RID &instance_rid, const Vector3 &from, const Vector3 &to, const Color &color, float head_size, float width)
+inline void Render::draw_3D_arrow(const RID &instance_rid, const Vector3 &from, const Vector3 &to, const Color &color, float head_size, float width)
 {
     if (!instance_rid.is_valid())
     {
@@ -1182,7 +1182,7 @@ inline void Gizmos::draw_3D_arrow(const RID &instance_rid, const Vector3 &from, 
     RenderingServer::get_singleton()->mesh_add_surface_from_arrays(mesh_rid, RenderingServer::PRIMITIVE_TRIANGLES, st->commit_to_arrays());
 }
 
-inline void Gizmos::draw_3D_cube(const RID &instance_rid, const Vector3 &center, const Vector3 &size, const Color &color, bool filled, float width)
+inline void Render::draw_3D_cube(const RID &instance_rid, const Vector3 &center, const Vector3 &size, const Color &color, bool filled, float width)
 {
     if (!instance_rid.is_valid())
     {
@@ -1243,7 +1243,7 @@ inline void Gizmos::draw_3D_cube(const RID &instance_rid, const Vector3 &center,
     }
 }
 
-inline void Gizmos::draw_3D_sphere(const RID &instance_rid, const Vector3 &center, float radius, const Color &color, bool filled, int segments, float width)
+inline void Render::draw_3D_sphere(const RID &instance_rid, const Vector3 &center, float radius, const Color &color, bool filled, int segments, float width)
 {
     if (!instance_rid.is_valid())
     {
@@ -1314,7 +1314,7 @@ inline void Gizmos::draw_3D_sphere(const RID &instance_rid, const Vector3 &cente
     }
 }
 
-inline void Gizmos::draw_3D_circle(const RID &instance_rid, const Vector3 &center, float radius, const Vector3 &normal, const Color &color, bool filled, int segments, float width)
+inline void Render::draw_3D_circle(const RID &instance_rid, const Vector3 &center, float radius, const Vector3 &normal, const Color &color, bool filled, int segments, float width)
 {
     if (!instance_rid.is_valid())
     {
@@ -1365,7 +1365,7 @@ inline void Gizmos::draw_3D_circle(const RID &instance_rid, const Vector3 &cente
     }
 }
 
-inline void Gizmos::draw_3D_rectangle(const RID &instance_rid, const Vector3 &center, const Vector2 &size, const Vector3 &normal, const Color &color, bool filled, float width)
+inline void Render::draw_3D_rectangle(const RID &instance_rid, const Vector3 &center, const Vector2 &size, const Vector3 &normal, const Color &color, bool filled, float width)
 {
     if (!instance_rid.is_valid())
     {
@@ -1416,7 +1416,7 @@ inline void Gizmos::draw_3D_rectangle(const RID &instance_rid, const Vector3 &ce
     }
 }
 
-inline void Gizmos::draw_3D_capsule(const RID &instance_rid, const Vector3 &center, float radius, float height, const Color &color, bool filled, float width)
+inline void Render::draw_3D_capsule(const RID &instance_rid, const Vector3 &center, float radius, float height, const Color &color, bool filled, float width)
 {
     if (!instance_rid.is_valid())
     {
@@ -1500,7 +1500,7 @@ inline void Gizmos::draw_3D_capsule(const RID &instance_rid, const Vector3 &cent
     RenderingServer::get_singleton()->mesh_add_surface_from_arrays(mesh_rid, as_lines ? RenderingServer::PRIMITIVE_LINES : RenderingServer::PRIMITIVE_TRIANGLES, st->commit_to_arrays());
 }
 
-inline void Gizmos::draw_3D_polygon(const RID &instance_rid, const PackedVector3Array &points, const Color &color, bool filled, float width)
+inline void Render::draw_3D_polygon(const RID &instance_rid, const PackedVector3Array &points, const Color &color, bool filled, float width)
 {
     if (!instance_rid.is_valid() || points.size() < 3)
     {
@@ -1548,7 +1548,7 @@ inline void Gizmos::draw_3D_polygon(const RID &instance_rid, const PackedVector3
     }
 }
 
-inline void Gizmos::draw_3D_path(const RID &instance_rid,
+inline void Render::draw_3D_path(const RID &instance_rid,
                                  const PackedVector3Array &points,
                                  bool as_arrows,
                                  int segments_per_line,
@@ -1679,7 +1679,7 @@ inline void Gizmos::draw_3D_path(const RID &instance_rid,
     }
 }
 
-inline void Gizmos::draw_3D_origin(const RID &instance_rid, const Transform3D &transform, float size, float head_size, float width)
+inline void Render::draw_3D_origin(const RID &instance_rid, const Transform3D &transform, float size, float head_size, float width)
 {
     if (!instance_rid.is_valid())
     {
@@ -1704,7 +1704,7 @@ inline void Gizmos::draw_3D_origin(const RID &instance_rid, const Transform3D &t
     RenderingServer::get_singleton()->mesh_add_surface_from_arrays(mesh_rid, RenderingServer::PRIMITIVE_TRIANGLES, st->commit_to_arrays());
 }
 
-inline void Gizmos::draw_3D_camera_frustum(const RID &instance_rid, const Transform3D &transform, float fov, float z_near, float z_far, float aspect, const Color &color)
+inline void Render::draw_3D_camera_frustum(const RID &instance_rid, const Transform3D &transform, float fov, float z_near, float z_far, float aspect, const Color &color)
 {
     if (!instance_rid.is_valid())
     {
@@ -1743,7 +1743,7 @@ inline void Gizmos::draw_3D_camera_frustum(const RID &instance_rid, const Transf
     RenderingServer::get_singleton()->mesh_add_surface_from_arrays(mesh_rid, RenderingServer::PRIMITIVE_LINES, st->commit_to_arrays());
 }
 
-inline void Gizmos::draw_3D_icon(const RID &instance_rid, const Vector3 &position, Ref<Texture2D> texture, const Vector2 &size, BaseMaterial3D::TextureFilter filter)
+inline void Render::draw_3D_icon(const RID &instance_rid, const Vector3 &position, Ref<Texture2D> texture, const Vector2 &size, BaseMaterial3D::TextureFilter filter)
 {
     if (!instance_rid.is_valid())
     {
@@ -1804,7 +1804,7 @@ inline void Gizmos::draw_3D_icon(const RID &instance_rid, const Vector3 &positio
     RenderingServer::get_singleton()->instance_set_transform(instance_rid, Transform3D(Basis(), position));
 }
 
-inline void Gizmos::draw_3D_text(const RID &instance_rid, const Vector3 &position, const String &text, const Color &color, int font_size, float pixel_size)
+inline void Render::draw_3D_text(const RID &instance_rid, const Vector3 &position, const String &text, const Color &color, int font_size, float pixel_size)
 {
     if (!instance_rid.is_valid())
     {
@@ -2012,7 +2012,7 @@ inline void Gizmos::draw_3D_text(const RID &instance_rid, const Vector3 &positio
 
     rs->instance_set_transform(instance_rid, Transform3D(Basis(), position));
 }
-inline void Gizmos::apply_shader_on_3D_gizmo(const RID &instance_rid, const Ref<Material> &material)
+inline void Render::apply_shader_on_3D_render(const RID &instance_rid, const Ref<Material> &material)
 {
     if (!instance_rid.is_valid())
     {

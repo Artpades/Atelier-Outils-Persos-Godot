@@ -1,9 +1,48 @@
 [gd_scene format=3 uid="uid://bhw8jrrnsvqxi"]
 
 [ext_resource type="Script" uid="uid://c30457qev60jm" path="res://🎉Démonstrations/0.🧰Démo outils éditeur/démonstration_des_outils.gd" id="1_ryoor"]
+[ext_resource type="Texture2D" uid="uid://igkf4qac5efy" path="res://🖼️Editor Icons/✨🎵/Fx Audio icon.png" id="2_465dp"]
+[ext_resource type="Texture2D" uid="uid://dnpoh54goxqxq" path="res://🖼️Editor Icons/✨🎵/Fancy UI Icon.png" id="3_aptck"]
 
 [sub_resource type="WindowEditor" id="WindowEditor_0fy41"]
 
 [node name="DémonstrationDesOutils" type="Node" unique_id=376418348]
 script = ExtResource("1_ryoor")
 window = SubResource("WindowEditor_0fy41")
+
+[node name="GraphEdit" type="GraphEdit" parent="." unique_id=1557313145]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+scroll_offset = Vector2(-40, -40)
+grid_pattern = 1
+
+[node name="GraphNode" type="GraphNode" parent="GraphEdit" unique_id=8900745]
+layout_mode = 0
+offset_left = 334.0
+offset_top = 301.0
+offset_right = 548.0
+offset_bottom = 531.0
+mouse_filter = 1
+position_offset = Vector2(294, 261)
+scaling_menus = true
+title = "Test"
+slot/0/left_enabled = true
+slot/0/left_type = 0
+slot/0/left_color = Color(1, 1, 1, 1)
+slot/0/left_icon = ExtResource("2_465dp")
+slot/0/right_enabled = true
+slot/0/right_type = 0
+slot/0/right_color = Color(1, 1, 1, 1)
+slot/0/right_icon = null
+slot/0/draw_stylebox = true
+
+[node name="TextureRect" type="TextureRect" parent="GraphEdit/GraphNode" unique_id=409986031]
+texture_filter = 1
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("3_aptck")
+expand_mode = 1
+stretch_mode = 4

@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://c6qnanlnnmgef"]
+
+[ext_resource type="Material" uid="uid://v5cmesijdtjj" path="res://Shaders/Reflets/reflection_canvas_item.tres" id="1_nffiq"]
+[ext_resource type="Texture2D" uid="uid://dqxshgybr1tbe" path="res://🖼️Editor Icons/🧍🧠/Character Icon.png" id="2_nffiq"]
+
+[node name="RefletCanvasItem" type="Sprite2D" unique_id=1723028490]
+texture_filter = 1
+material = ExtResource("1_nffiq")
+texture = ExtResource("2_nffiq")
