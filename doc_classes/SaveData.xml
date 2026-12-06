@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SaveData" inherits="Resource" api_type="extension" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="data" type="Dictionary" setter="set_data" getter="get_data" default="{}">
+		</member>
+		<member name="encryption_key" type="String" setter="set_encryption_key" getter="get_encryption_key" default="&quot;REMPLACER_PAR_UNE_CLE_SECRETE_32&quot;">
+		</member>
+		<member name="file_config" type="SaveConfig" setter="set_file_config" getter="get_file_config">
+		</member>
+		<member name="is_encrypted" type="bool" setter="set_is_encrypted" getter="get_is_encrypted" default="true">
+		</member>
+		<member name="system_id" type="String" setter="set_system_id" getter="get_system_id" default="&quot;&quot;">
+		</member>
+	</members>
+</class>

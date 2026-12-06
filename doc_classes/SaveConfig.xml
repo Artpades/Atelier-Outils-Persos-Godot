@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="SaveConfig" inherits="Resource" api_type="extension" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="encrypted_extension" type="String" setter="set_encrypted_extension" getter="get_encrypted_extension" default="&quot;.sav&quot;">
+		</member>
+		<member name="extension" type="String" setter="set_extension" getter="get_extension" default="&quot;.json&quot;">
+		</member>
+		<member name="save_directory" type="String" setter="set_save_directory" getter="get_save_directory" default="&quot;user://saves/&quot;">
+		</member>
+	</members>
+</class>

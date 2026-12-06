@@ -2,6 +2,7 @@
 #include "godot_cpp/core/class_db.hpp"
 #include "godot_cpp/core/print_string.hpp"
 #include "godot_cpp/variant/callable.hpp"
+#include "🧰Outils Éditeur/0.🧑‍💻Outils d'Édition et de Debug🪳/📰Journalisation/logger.hpp"
 #include <godot_cpp/classes/callback_tweener.hpp>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/global_constants.hpp>
@@ -60,7 +61,7 @@ void WindowEditor::open_window()
     SceneTree *scene_tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
     if (scene_tree == nullptr || scene_tree->get_root() == nullptr)
     {
-        print_line_rich(U"[color=red]Aucun SceneTree actif : fenêtre d'édition non créée[/color]", "WindowEditor", WINDOW_EDITOR);
+        log_it(U"[color=red]Aucun SceneTree actif : fenêtre d'édition non créée[/color]", "WindowEditor", WINDOW_EDITOR);
         return;
     }
 
@@ -123,7 +124,7 @@ void WindowEditor::close_window()
     SceneTree *scene_tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
     if (scene_tree == nullptr || scene_tree->get_root() == nullptr)
     {
-        print_line_rich(U"[color=red]Aucun SceneTree actif : fenêtre d'édition non créée[/color]", "WindowEditor", WINDOW_EDITOR);
+        log_it(U"[color=red]Aucun SceneTree actif : fenêtre d'édition non créée[/color]", "WindowEditor", WINDOW_EDITOR);
         return;
     }
 
