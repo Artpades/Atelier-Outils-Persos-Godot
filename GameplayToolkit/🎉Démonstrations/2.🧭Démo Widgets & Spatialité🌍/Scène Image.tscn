@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://e2hil7mh3oa5"]
+
+[ext_resource type="Texture2D" uid="uid://2ybohlllxepq" path="res://icon.svg" id="1_kl5nw"]
+[ext_resource type="Texture2D" uid="uid://dt3vq0s7v2yv" path="res://Illustration Boîte à outils de gameplay.png" id="2_5dbam"]
+
+[node name="ScèneImage" type="Node2D" unique_id=791111424]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=41613759]
+texture = ExtResource("1_kl5nw")
+
+[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=243817137]
+position = Vector2(850, 716)
+texture = ExtResource("2_5dbam")
